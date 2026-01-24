@@ -13,6 +13,7 @@ sacro-app/SACRO
 node_modules/
 assets/dist
 sacro/staticfiles/
+sacro/static/sacro/dist
 .env
 *.sqlite3
 data/*.arff
@@ -28,3 +29,4 @@ cypress/downloads/*
 # Logging
 sacro/audit.log
 sacro/error.log
+.secret_key

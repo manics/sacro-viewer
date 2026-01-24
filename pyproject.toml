@@ -1,3 +1,25 @@
+[build-system]
+requires = ["hatchling", "hatch-requirements-txt"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sacro"
+version = "0.1.0"
+description = "Sacro Viewer"
+readme = "README.md"
+requires-python = ">=3.9"
+dynamic = ["dependencies"]
+
+[tool.hatch.metadata.hooks.requirements_txt]
+files = ["requirements.prod.in"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["sacro"]
+artifacts = ["sacro/static"]
+
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
 [tool.coverage.run]
 branch = true
 dynamic_context = "test_function"

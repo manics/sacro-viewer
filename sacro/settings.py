@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 """
 import os
+import secrets
 from pathlib import Path
 
 from environs import Env
@@ -27,8 +28,29 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env.str("SECRET_KEY")
+def get_secret_key():
+    """
+    Get the secret key from environment, file, or generate a new one.
+    Prioritizes SECRET_KEY env var, then a local .secret_key file, 
+    then generates a new random key and attempts to persist it.
+    """
+    key = os.environ.get("SECRET_KEY")
+    if key:
+        return key
+
+    secret_path = BASE_DIR / ".secret_key"
+    if secret_path.exists():
+        return secret_path.read_text().strip()
+
+    key = secrets.token_urlsafe(50)
+    try:
+        secret_path.write_text(key)
+    except OSError:
+        pass
+
+    return key
+
+SECRET_KEY = get_secret_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", default=False)
@@ -165,10 +187,23 @@ STATICFILES_DIRS = [
 STATIC_ROOT = env.path("STATIC_ROOT", default=BASE_DIR / "sacro/staticfiles")
 STATIC_URL = "/static/"
 
-DJANGO_VITE_ASSETS_PATH = BASE_DIR / "assets" / "dist"
+# Assets location within the package
+PKG_DIR = Path(__file__).resolve().parent
+DIST_DIR = PKG_DIR / "static" / "sacro"
+
+# Local development assets
+LOCAL_DIST_DIR = BASE_DIR / "assets" / "dist"
+
+if LOCAL_DIST_DIR.exists():
+    DJANGO_VITE_ASSETS_PATH = LOCAL_DIST_DIR
+    DJANGO_VITE_STATIC_URL_PREFIX = ""
+else:
+    DJANGO_VITE_ASSETS_PATH = DIST_DIR
+    DJANGO_VITE_STATIC_URL_PREFIX = "sacro"
+
 DJANGO_VITE_DEV_MODE = env.bool("DJANGO_VITE_DEV_MODE", default=False)
 DJANGO_VITE_DEV_SERVER_PORT = 5173
-DJANGO_VITE_MANIFEST_PATH = STATIC_ROOT / "manifest.json"
+DJANGO_VITE_MANIFEST_PATH = DJANGO_VITE_ASSETS_PATH / "manifest.json"
 
 # Insert Whitenoise Middleware.
 STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
