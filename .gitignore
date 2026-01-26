@@ -13,7 +13,7 @@ sacro-app/SACRO
 node_modules/
 assets/dist
 sacro/staticfiles/
-sacro/static/sacro/dist
+sacro/static/sacro
 .env
 *.sqlite3
 data/*.arff
