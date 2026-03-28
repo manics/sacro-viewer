@@ -57,4 +57,8 @@ CMD ["uvicorn", "sacro.asgi:application", "--host", "0.0.0.0", "--port", "8000"]
 # and then run the container with the volume mount:
 #
 # docker run -it --rm -p 127.0.0.1:8000:8000 -v $PWD/outputs:/app/outputs sacro-viewer
-# and open http://localhost:8000/?path=outputs/results.json in your browser
+# and open
+# http://localhost:8000/researcher/?path=outputs/results.json
+# or
+# http://localhost:8000/checker/?path=outputs/results.json
+# in your browser
